@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Offline app shell: `public/sw.js` now precaches an offline page and caches hashed static assets and icons, serves `/offline.html` when a navigation fails, and removes caches from older versions. API calls, non-GET requests and HTML pages are never cached. Registered in production by `ServiceWorkerRegistration`; `/sw.js` is served with `no-cache` headers (#548).
 - `POST /api/v1/webhooks` lets an authenticated account register an https endpoint for transaction confirmations (#162).
 - `transaction.succeeded` and `transaction.failed` events received on `POST /api/v1/webhooks/stellar` are written to `transactions_log`, once per transaction. These events must now carry `transactionHash` and `sourceAccount` in `data` (#163).
 - `GET /api/v1/accounts/:publicKey/operations` proxies Horizon's operations with cursor paging (#164).
