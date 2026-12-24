@@ -9,6 +9,7 @@ export type AuditAction =
   | 'member.role_changed'
   | 'community.updated'
   | 'community.deleted'
+  | 'community.restored'
   | 'token.issue_built'
   | 'token.burn_built'
   | 'token.airdrop_built'
