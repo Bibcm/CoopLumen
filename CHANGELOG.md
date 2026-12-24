@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Per-community member display names: migration `039_add_member_display_names` (length-limited, with a `.down.sql`), `PUT /api/v1/communities/:id/members/:address/display-name` (members set their own, admins can only clear), `display_name` on member responses, `borrower_name`/`lender_name` on loans and `proposer_name` on proposals. Names show in the member list and on loan cards with the address on hover, and are escaped on render (#1134).
 - Offline app shell: `public/sw.js` now precaches an offline page and caches hashed static assets and icons, serves `/offline.html` when a navigation fails, and removes caches from older versions. API calls, non-GET requests and HTML pages are never cached. Registered in production by `ServiceWorkerRegistration`; `/sw.js` is served with `no-cache` headers (#548).
 - `POST /api/v1/webhooks` lets an authenticated account register an https endpoint for transaction confirmations (#162).
 - `transaction.succeeded` and `transaction.failed` events received on `POST /api/v1/webhooks/stellar` are written to `transactions_log`, once per transaction. These events must now carry `transactionHash` and `sourceAccount` in `data` (#163).
