@@ -12,6 +12,14 @@ jest.mock('@/hooks/useWallet');
 jest.mock('@/hooks/useBalances');
 jest.mock('@/hooks/useMemberships');
 jest.mock('@/hooks/useKycStatus');
+jest.mock('@worldcoin/idkit', () => ({
+  VerificationLevel: { Orb: 'orb', Device: 'device' },
+  IDKitWidget: ({
+    children,
+  }: {
+    children?: ({ open }: { open: () => void }) => import('react').ReactNode;
+  }) => (children ? children({ open: jest.fn() }) : null),
+}));
 jest.mock('@/hooks/useTrustlines', () => ({
   ...jest.requireActual('@/hooks/useTrustlines'),
   useTrustlines: jest.fn(),
@@ -247,6 +255,58 @@ describe('ProfileOverview', () => {
     render(<ProfileOverview />);
 
     expect(screen.getByRole('button', { name: 'Disconnect wallet' })).toBeInTheDocument();
+  });
+
+  it('hides World ID verification when the env variables are not configured', () => {
+    mockWallet({ connected: true, publicKey: PUBLIC_KEY, network: 'TESTNET' });
+    mockBalances({ data: [] });
+    mockMemberships({ data: [] });
+    render(<ProfileOverview />);
+
+    expect(screen.queryByRole('heading', { level: 2, name: 'World ID' })).not.toBeInTheDocument();
+  });
+
+  it('shows World ID verification on the profile page when env is configured', () => {
+    const prevAppId = process.env.NEXT_PUBLIC_WORLD_ID_APP_ID;
+    const prevAction = process.env.NEXT_PUBLIC_WORLD_ID_ACTION;
+    process.env.NEXT_PUBLIC_WORLD_ID_APP_ID = 'app_staging_profile';
+    process.env.NEXT_PUBLIC_WORLD_ID_ACTION = 'verify-personhood';
+
+    try {
+      mockWallet({ connected: true, publicKey: PUBLIC_KEY, network: 'TESTNET' });
+      mockBalances({ data: [] });
+      mockMemberships({ data: [] });
+      mockUseKycStatus.mockReturnValue({
+        data: {
+          address: PUBLIC_KEY,
+          status: 'none',
+          worldId: {
+            verified: true,
+            verifiedAt: '2026-03-01T00:00:00.000Z',
+            verificationLevel: 'orb',
+          },
+        },
+        error: undefined,
+        isLoading: false,
+        mutate: jest.fn(),
+      });
+      render(<ProfileOverview />);
+
+      expect(screen.getByRole('heading', { level: 2, name: 'World ID' })).toBeInTheDocument();
+      expect(screen.getByText('World ID verified')).toBeInTheDocument();
+      expect(screen.getByText('Orb')).toBeInTheDocument();
+    } finally {
+      if (prevAppId === undefined) {
+        delete process.env.NEXT_PUBLIC_WORLD_ID_APP_ID;
+      } else {
+        process.env.NEXT_PUBLIC_WORLD_ID_APP_ID = prevAppId;
+      }
+      if (prevAction === undefined) {
+        delete process.env.NEXT_PUBLIC_WORLD_ID_ACTION;
+      } else {
+        process.env.NEXT_PUBLIC_WORLD_ID_ACTION = prevAction;
+      }
+    }
   });
 
   it('renders the Trustlines section with missing community token actions', () => {

@@ -86,4 +86,18 @@ describe('buildSecurityHeaders', () => {
     );
     expect(csp).not.toContain('soroban');
   });
+
+  it('allows the World ID bridge only when World ID is configured', () => {
+    const off = buildSecurityHeaders({ nonce: 'nonce', env: baseEnv, reportOnly: false });
+    expect(off['Content-Security-Policy']).not.toContain('bridge.worldcoin.org');
+
+    const on = buildSecurityHeaders({
+      nonce: 'nonce',
+      env: { ...baseEnv, NEXT_PUBLIC_WORLD_ID_APP_ID: 'app_staging_123' },
+      reportOnly: false,
+    });
+    expect(on['Content-Security-Policy']).toContain(
+      `connect-src 'self' https://api.example.com https://horizon-testnet.stellar.org https://soroban-testnet.stellar.org https://bridge.worldcoin.org`
+    );
+  });
 });

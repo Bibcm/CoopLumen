@@ -28,6 +28,7 @@ export interface SecurityHeaderOptions {
 const DEFAULT_SRC = `'self'`;
 const FRAME_ANCESTORS = `'none'`;
 const BASE_URI = `'self'`;
+const WORLD_ID_BRIDGE_ORIGIN = 'https://bridge.worldcoin.org';
 
 function originOf(url: string | undefined): string | undefined {
   if (!url) return undefined;
@@ -43,6 +44,9 @@ function buildConnectSrc(env: Record<string, string | undefined>): string {
     originOf(env.NEXT_PUBLIC_API_URL),
     originOf(env.STELLAR_HORIZON_URL),
     originOf(env.SOROBAN_RPC_URL),
+    // The World ID widget polls its bridge for the proof; only allow it when
+    // the feature is configured.
+    env.NEXT_PUBLIC_WORLD_ID_APP_ID?.trim() ? WORLD_ID_BRIDGE_ORIGIN : undefined,
   ];
   const unique = [...new Set(origins.filter(Boolean))] as string[];
   return [`'self'`, ...unique].join(' ');
