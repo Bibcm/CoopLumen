@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Loan } from '@/hooks/useLoans';
+import { MemberName } from '@/components/ui/MemberName';
 import { useXlmPrice, toUsdEquivalent } from '@/hooks/useXlmPrice';
 import { LoanActions } from './LoanActions';
 import { LoanHistory } from './LoanHistory';
@@ -9,11 +10,6 @@ import styles from './LoanCard.module.css';
 
 interface Props {
   loan: Loan;
-}
-
-/** Shortens a Stellar address to `GABC…WXYZ` for compact display. */
-function shortAddress(address: string): string {
-  return address.length > 12 ? `${address.slice(0, 4)}…${address.slice(-4)}` : address;
 }
 
 function formatAmount(value: string): string {
@@ -50,8 +46,12 @@ export function LoanCard({ loan }: Props) {
       {loan.purpose && <p className={styles.purpose}>{loan.purpose}</p>}
 
       <div className={styles.parties}>
-        <span title={loan.borrower_address}>Borrower {shortAddress(loan.borrower_address)}</span>
-        <span title={loan.lender_address}>Lender {shortAddress(loan.lender_address)}</span>
+        <span>
+          Borrower <MemberName address={loan.borrower_address} name={loan.borrower_name} />
+        </span>
+        <span>
+          Lender <MemberName address={loan.lender_address} name={loan.lender_name} />
+        </span>
       </div>
 
       {loan.status === 'active' && outstanding > 0 && (
