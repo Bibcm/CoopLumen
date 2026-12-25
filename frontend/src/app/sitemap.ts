@@ -19,7 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const res = await fetch(`${API_URL}/api/v1/communities?limit=${CAP}`, { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
-      const list: Community[] = Array.isArray(data) ? data : (data?.data ?? data?.communities ?? []);
+      const list: Community[] = Array.isArray(data)
+        ? data
+        : (data?.data ?? data?.communities ?? []);
       for (const c of list.slice(0, CAP)) {
         entries.push({
           url: `${base}/communities/${c.id}`,

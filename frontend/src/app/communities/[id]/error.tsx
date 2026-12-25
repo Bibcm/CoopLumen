@@ -2,7 +2,13 @@
 
 import Link from 'next/link';
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
     <div role="alert">
       <h2>Something went wrong</h2>
