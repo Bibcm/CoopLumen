@@ -421,6 +421,7 @@ tokenRouter.post(
           amount,
         })),
         memo,
+        useClaimableBalanceFallback: true,
       });
 
       await recordAudit(req, {
